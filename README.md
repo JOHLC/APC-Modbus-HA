@@ -14,6 +14,8 @@ For an existing manual installation, restart Home Assistant after installing the
 
 Enable Modbus TCP on the UPS or network management card and enter its address in Home Assistant. The defaults are TCP port `502`, Modbus unit ID `1`, and a polling interval of 30 seconds. Use the port and unit ID configured on the UPS if they differ.
 
+Each entry also has a **Modbus response timeout** in seconds (default 5). For an older management card with intermittent missing readings, try a 60-second scan interval and a 10-second response timeout. Longer scan intervals reduce request frequency and delay detection of a change. The timeout applies to each Modbus request, so a failed poll with retries can take longer.
+
 If readings fail, confirm the UPS is reachable from Home Assistant and its firmware exposes the APC Modbus register map. The integration's diagnostics are available from the integration entry in **Devices & services**.
 
 If the UPS sends an old transaction ID, PyModbus discards that response. APC Modbus logs the mismatch at debug level if a complete response arrives. If the read fails after a mismatch, it retries once on a fresh TCP connection and keeps the errors visible if the retry fails.

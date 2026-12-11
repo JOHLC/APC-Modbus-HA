@@ -1,7 +1,7 @@
 {
   "domain": "apc_modbus",
   "name": "APC Modbus",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "codeowners": ["@JOHLC"],
   "config_flow": true,
   "documentation": "https://github.com/JOHLC/APC-Modbus-HA#readme",

@@ -17,6 +17,7 @@ from homeassistant.helpers import device_registry as dr, selector
 from .client import ApcModbusClient, ApcModbusConnectionError, ApcModbusInvalidResponseError
 from .const import (
     CONF_MAC,
+    CONF_RESPONSE_TIMEOUT,
     CONF_SCAN_INTERVAL,
     CONF_UNIT_ID,
     DEFAULT_NAME,
@@ -26,7 +27,9 @@ from .const import (
     DEFAULT_UNIT_ID,
     DOMAIN,
     MAX_SCAN_INTERVAL,
+    MAX_RESPONSE_TIMEOUT,
     MIN_SCAN_INTERVAL,
+    MIN_RESPONSE_TIMEOUT,
     get_entry_value,
 )
 from .register_map import get_validation_map
@@ -73,6 +76,7 @@ def _normalize_input(user_input: dict[str, Any]) -> dict[str, Any]:
     normalized[CONF_PORT] = int(normalized[CONF_PORT])
     normalized[CONF_UNIT_ID] = int(normalized[CONF_UNIT_ID])
     normalized[CONF_SCAN_INTERVAL] = max(MIN_SCAN_INTERVAL, int(normalized[CONF_SCAN_INTERVAL]))
+    normalized[CONF_RESPONSE_TIMEOUT] = int(normalized.get(CONF_RESPONSE_TIMEOUT, DEFAULT_TIMEOUT))
     normalized_mac = _normalize_mac_address(normalized.get(CONF_MAC))
     normalized[CONF_MAC] = normalized_mac
     return normalized
@@ -97,6 +101,9 @@ def _build_schema(user_input: dict[str, Any] | None = None) -> vol.Schema:
                 CONF_SCAN_INTERVAL,
                 default=data.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
             ): _number_box_selector(MIN_SCAN_INTERVAL, MAX_SCAN_INTERVAL),
+            vol.Required(
+                CONF_RESPONSE_TIMEOUT, default=data.get(CONF_RESPONSE_TIMEOUT, DEFAULT_TIMEOUT)
+            ): _number_box_selector(MIN_RESPONSE_TIMEOUT, MAX_RESPONSE_TIMEOUT),
             vol.Optional(CONF_MAC, default=data.get(CONF_MAC, "")): str,
         }
     )
@@ -130,6 +137,10 @@ def _build_options_schema(
                     get_entry_value(config_entry, CONF_SCAN_INTERVAL),
                 ),
             ): _number_box_selector(MIN_SCAN_INTERVAL, MAX_SCAN_INTERVAL),
+            vol.Required(
+                CONF_RESPONSE_TIMEOUT,
+                default=data.get(CONF_RESPONSE_TIMEOUT, get_entry_value(config_entry, CONF_RESPONSE_TIMEOUT) or DEFAULT_TIMEOUT),
+            ): _number_box_selector(MIN_RESPONSE_TIMEOUT, MAX_RESPONSE_TIMEOUT),
             vol.Optional(
                 CONF_MAC,
                 default=data.get(CONF_MAC, get_entry_value(config_entry, CONF_MAC) or ""),
@@ -193,7 +204,7 @@ class ApcModbusConfigFlow(ConfigFlow, domain=DOMAIN):
             host=user_input[CONF_HOST],
             port=int(user_input[CONF_PORT]),
             unit_id=int(user_input[CONF_UNIT_ID]),
-            timeout=DEFAULT_TIMEOUT,
+            timeout=user_input.get(CONF_RESPONSE_TIMEOUT, DEFAULT_TIMEOUT),
         )
         return client.validate(get_validation_map())
 
