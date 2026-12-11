@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import date, timedelta
 import logging
@@ -22,6 +23,30 @@ MAX_READ = 120
 BASE_DATE_2000 = date(2000, 1, 1)
 
 _LOGGER = logging.getLogger(__name__)
+_PYMODBUS_LOGGER = logging.getLogger("pymodbus.logging")
+_DISCARDED_RESPONSES: ContextVar[list[logging.LogRecord] | None] = ContextVar(
+    "apc_modbus_discarded_responses", default=None
+)
+
+
+class _DiscardedResponseFilter(logging.Filter):
+    """Defer transaction mismatch logs until an APC read finishes."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        discarded = _DISCARDED_RESPONSES.get()
+        if discarded is None or record.levelno != logging.ERROR:
+            return True
+
+        message = record.getMessage()
+        if message.startswith("ERROR: request ask for transaction_id=") and message.endswith(
+            ", Skipping."
+        ):
+            discarded.append(record)
+            return False
+        return True
+
+
+_PYMODBUS_LOGGER.addFilter(_DiscardedResponseFilter())
 
 
 class ApcModbusError(Exception):
@@ -359,10 +384,51 @@ def read_registers(
     *,
     unit: int,
 ) -> tuple[list[int] | None, str | None]:
-    """Read Modbus registers with pymodbus version compatibility."""
+    """Read registers and retry once on a new connection if a mismatch prevents a read."""
 
     if count <= 0:
         return [], None
+
+    discarded: list[logging.LogRecord] = []
+    context = _DISCARDED_RESPONSES.set(discarded)
+    registers, error = None, None
+    try:
+        registers, error = _read_registers(client, addr, count, table, unit=unit)
+        if discarded and (error or registers is None or len(registers) != count):
+            try:
+                client.close()
+                if not client.connect():
+                    raise ApcModbusConnectionError("unable to reopen connection")
+            except Exception as err:
+                return None, f"reconnect after transaction mismatch: {err}"
+            registers, error = _read_registers(client, addr, count, table, unit=unit)
+            if error is None and (registers is None or len(registers) != count):
+                return None, "unexpected register count after transaction mismatch"
+        return registers, error
+    finally:
+        _DISCARDED_RESPONSES.reset(context)
+        if discarded:
+            if error is None and registers is not None and len(registers) == count:
+                _LOGGER.debug(
+                    "Read %s registers at %d after discarding %d out-of-sequence responses",
+                    table,
+                    addr,
+                    len(discarded),
+                )
+            else:
+                for record in discarded:
+                    _PYMODBUS_LOGGER.handle(record)
+
+
+def _read_registers(
+    client: Any,
+    addr: int,
+    count: int,
+    table: str,
+    *,
+    unit: int,
+) -> tuple[list[int] | None, str | None]:
+    """Read a register block with PyModbus version compatibility."""
 
     try:
         if table == "input":
