@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import ApcModbusClient, ApcModbusConnectionError, ApcModbusInvalidResponseError
-from .const import CONF_SCAN_INTERVAL, CONF_UNIT_ID, DEFAULT_TIMEOUT, DOMAIN, MIN_SCAN_INTERVAL, get_entry_value
+from .const import CONF_RESPONSE_TIMEOUT, CONF_SCAN_INTERVAL, CONF_UNIT_ID, DEFAULT_TIMEOUT, DOMAIN, MIN_SCAN_INTERVAL, get_entry_value
 from .models import ApcModbusData, ApcModbusDeviceDetails
 from .register_map import REGISTER_MAP
 
@@ -31,7 +31,7 @@ class ApcModbusCoordinator(DataUpdateCoordinator[ApcModbusData]):
             host=get_entry_value(config_entry, "host"),
             port=port,
             unit_id=unit_id,
-            timeout=DEFAULT_TIMEOUT,
+            timeout=int(get_entry_value(config_entry, CONF_RESPONSE_TIMEOUT) or DEFAULT_TIMEOUT),
         )
         super().__init__(
             hass,

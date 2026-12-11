@@ -17,7 +17,8 @@
           "mac": "MAC address (optional)",
           "port": "Port",
           "unit_id": "Modbus Unit ID (usually 1)",
-          "scan_interval": "Scan interval (seconds)"
+          "scan_interval": "Scan interval (seconds)",
+          "response_timeout": "Modbus response timeout (seconds)"
         }
       }
     }
@@ -39,7 +40,8 @@
           "mac": "MAC address (optional)",
           "port": "Port",
           "unit_id": "Modbus Unit ID (usually 1)",
-          "scan_interval": "Scan interval (seconds)"
+          "scan_interval": "Scan interval (seconds)",
+          "response_timeout": "Modbus response timeout (seconds)"
         }
       }
     }
