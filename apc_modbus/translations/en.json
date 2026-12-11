@@ -1,0 +1,47 @@
+{
+  "config": {
+    "error": {
+      "cannot_connect": "Failed to connect to the APC UPS",
+      "different_device": "The updated connection points to a different UPS than this config entry",
+      "invalid_mac": "Enter a valid MAC address",
+      "invalid_response": "The UPS responded, but the APC Modbus registers did not decode as expected",
+      "unknown": "Unexpected error"
+    },
+    "step": {
+      "user": {
+        "title": "APC Modbus",
+        "description": "Set up an APC Smart-UPS over Modbus TCP. This integration is intended for APC units that expose Modbus through an NMC2 card. The Modbus Unit ID is usually 1. Optionally add the UPS network card MAC address so Home Assistant can merge this device with entities from other integrations that report the same MAC.",
+        "data": {
+          "name": "Name",
+          "host": "Host",
+          "mac": "MAC address (optional)",
+          "port": "Port",
+          "unit_id": "Modbus Unit ID (usually 1)",
+          "scan_interval": "Scan interval (seconds)"
+        }
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "cannot_connect": "Failed to connect to the APC UPS",
+      "different_device": "The updated connection points to a different UPS than this config entry",
+      "invalid_mac": "Enter a valid MAC address",
+      "invalid_response": "The UPS responded, but the APC Modbus registers did not decode as expected",
+      "unknown": "Unexpected error"
+    },
+    "step": {
+      "init": {
+        "title": "APC Modbus Options",
+        "description": "Update the APC Modbus connection, polling settings, and optional MAC address used for device matching.",
+        "data": {
+          "host": "Host",
+          "mac": "MAC address (optional)",
+          "port": "Port",
+          "unit_id": "Modbus Unit ID (usually 1)",
+          "scan_interval": "Scan interval (seconds)"
+        }
+      }
+    }
+  }
+}
