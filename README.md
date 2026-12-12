@@ -23,3 +23,5 @@ If the UPS sends an old transaction ID, PyModbus discards that response. APC Mod
 ## Issues
 
 Include the UPS model, firmware, Home Assistant version, integration version, and relevant log lines. Use the [issue tracker](https://github.com/JOHLC/APC-Modbus-HA/issues).
+
+The integration code is available under the [MIT License](LICENSE). The code license excludes the APC brand artwork.
