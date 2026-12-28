@@ -7,6 +7,11 @@ from custom_components import apc_modbus
 
 
 class LifecycleTests(unittest.IsolatedAsyncioTestCase):
+    def test_config_flow_uses_manifest_polling_class(self):
+        from custom_components.apc_modbus.config_flow import ApcModbusConfigFlow
+
+        self.assertNotIn("CONNECTION_CLASS", vars(ApcModbusConfigFlow))
+
     async def test_setup_failed_unload_and_retry(self):
         hass = Mock(data={}, config_entries=AsyncMock())
         entry = Mock(entry_id="ups", unique_id="test-ups")
